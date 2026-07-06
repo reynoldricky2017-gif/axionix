@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axionix Admin Portal - UI/UX Design System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="portal-container">
+
+        <!-- NARROW ICON SIDEBAR -->
+        <aside class="portal-sidebar" id="portal-sidebar">
+            <div class="sidebar-logo-mark">
+                <img src="logo.png" alt="Axionix">
+            </div>
+
+            <nav class="sidebar-icons" id="screen-nav">
+                <div class="nav-group-spacer"></div>
+
+                <a href="#" class="icon-nav-item active" data-screen="splash" title="Splash Screen">
+                    <i data-lucide="zap"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="onboarding" title="Onboarding">
+                    <i data-lucide="user-plus"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="login" title="Login">
+                    <i data-lucide="log-in"></i>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="icon-nav-item" data-screen="dashboard" title="Dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="geofence" title="Geofence Monitor">
+                    <i data-lucide="map-pin"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="live-view" title="Live Analytics">
+                    <i data-lucide="bar-chart-3"></i>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="icon-nav-item" data-screen="customer-list" title="Customer Directory">
+                    <i data-lucide="users"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="customer-detail" title="Customer Profile">
+                    <i data-lucide="contact"></i>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="icon-nav-item" data-screen="push-handler" title="Push Broker">
+                    <i data-lucide="bell"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="wifi-scanner" title="WiFi Scanner">
+                    <i data-lucide="wifi"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="manual-push" title="Manual Push">
+                    <i data-lucide="send"></i>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="icon-nav-item" data-screen="store-config" title="Store Config">
+                    <i data-lucide="store"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="offline-mode" title="Offline Sync">
+                    <i data-lucide="database"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="settings" title="Settings">
+                    <i data-lucide="settings"></i>
+                </a>
+                <a href="#" class="icon-nav-item" data-screen="help" title="Help & Support">
+                    <i data-lucide="help-circle"></i>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="admin-avatar" title="Ricky Admin">R</div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="portal-main">
+
+            <!-- TOP BAR -->
+            <header class="portal-header">
+                <div class="header-left">
+                    <h1 class="page-title" id="breadcrumb-current">Splash Screen</h1>
+                </div>
+                <div class="header-center">
+                    <div class="header-date-pill">
+                        <i data-lucide="calendar"></i>
+                        <span id="header-date-display">Jul 3, 2026</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="btn-device-trigger-fcm" title="Send FCM Test">
+                        <i data-lucide="bell"></i>
+                        <span class="icon-btn-dot"></span>
+                    </button>
+
+                    <div class="network-status-pill" id="network-status-pill">
+                        <i data-lucide="wifi" id="indicator-network-wifi"></i>
+                        <span id="network-status-label">Online</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-network-status" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <button class="icon-btn" id="btn-toggle-inspector" title="Developer Specs">
+                        <i data-lucide="braces"></i>
+                    </button>
+
+                    <div class="header-user-pill">
+                        <div class="user-avatar-sm">R</div>
+                        <span>Axionix Inc.</span>
+                        <i data-lucide="chevron-down" class="chevron-sm"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- WORKSPACE -->
+            <div class="portal-workspace" id="workspace-content-port">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+
+        <!-- SLIDE-OUT DEVELOPER SPECS DRAWER -->
+        <aside class="portal-inspector-drawer" id="specs-drawer">
+            <div class="drawer-header">
+                <div class="drawer-header-title">
+                    <i data-lucide="cpu"></i>
+                    <h3>Developer Console</h3>
+                </div>
+                <button class="btn-drawer-close" id="btn-close-inspector"><i data-lucide="x"></i></button>
+            </div>
+            <div class="drawer-content">
+                <!-- Design Tokens -->
+                <div class="drawer-section">
+                    <h4 class="drawer-section-label">Design Tokens</h4>
+                    <div class="color-palette">
+                        <div class="color-swatch-wrapper" style="--swatch-color:#6366f1;">
+                            <div class="color-swatch"></div>
+                            <div class="color-info"><span class="color-name">Primary</span><span class="color-hex">#6366f1</span></div>
+                        </div>
+                        <div class="color-swatch-wrapper" style="--swatch-color:#f8f9fb;">
+                            <div class="color-swatch" style="border:1px solid #e2e8f0;"></div>
+                            <div class="color-info"><span class="color-name">Background</span><span class="color-hex">#f8f9fb</span></div>
+                        </div>
+                        <div class="color-swatch-wrapper" style="--swatch-color:#ffffff;">
+                            <div class="color-swatch" style="border:1px solid #e2e8f0;"></div>
+                            <div class="color-info"><span class="color-name">Surface</span><span class="color-hex">#ffffff</span></div>
+                        </div>
+                        <div class="color-swatch-wrapper" style="--swatch-color:#0f172a;">
+                            <div class="color-swatch"></div>
+                            <div class="color-info"><span class="color-name">Text</span><span class="color-hex">#0f172a</span></div>
+                        </div>
+                        <div class="color-swatch-wrapper" style="--swatch-color:#10b981;">
+                            <div class="color-swatch"></div>
+                            <div class="color-info"><span class="color-name">Success</span><span class="color-hex">#10b981</span></div>
+                        </div>
+                        <div class="color-swatch-wrapper" style="--swatch-color:#ef4444;">
+                            <div class="color-swatch"></div>
+                            <div class="color-info"><span class="color-name">Error</span><span class="color-hex">#ef4444</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="drawer-section">
+                    <div class="card-tabs">
+                        <button class="tab-btn active" data-tab="specs-desc"><i data-lucide="info"></i> Specs</button>
+                        <button class="tab-btn" data-tab="specs-code"><i data-lucide="code"></i> Flutter</button>
+                        <button class="tab-btn" data-tab="specs-api"><i data-lucide="terminal"></i> API</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-specs-desc">
+                        <div class="spec-screen-header">
+                            <h3 id="spec-title">Splash Screen</h3>
+                            <span class="spec-id-badge" id="spec-id">Task #1</span>
+                        </div>
+                        <p class="spec-description" id="spec-description">App launch screen with animated logo and auth check.</p>
+                        <div class="spec-highlights-section">
+                            <h4>UX Rules:</h4>
+                            <ul class="spec-highlights" id="spec-highlights">
+                                <li>Animated logo with fade-in.</li>
+                                <li>Checks shared preferences for auth token.</li>
+                                <li>Routes to Onboarding, Login, or Dashboard.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="tab-specs-code">
+                        <div class="code-header">
+                            <span class="code-lang">dart / riverpod</span>
+                            <button class="btn-copy-code" id="btn-copy-code"><i data-lucide="copy"></i> Copy</button>
+                        </div>
+                        <pre><code id="code-snippet-field">// Flutter code here</code></pre>
+                    </div>
+                    <div class="tab-content" id="tab-specs-api">
+                        <div class="api-header">
+                            <span class="api-method-badge GET" id="api-method">GET</span>
+                            <span class="api-endpoint" id="api-url">/api/v1/auth/status</span>
+                        </div>
+                        <div class="api-section"><h4>Request:</h4><pre><code id="api-payload">// params</code></pre></div>
+                        <div class="api-section"><h4>Response:</h4><pre><code id="api-response">// response</code></pre></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- FCM NOTIFICATION BANNER -->
+    <div class="desktop-fcm-banner" id="fcm-banner">
+        <div class="banner-icon-bg"><img src="logo.png" alt=""></div>
+        <div class="banner-content">
+            <div class="banner-title">Axionix Notification</div>
+            <div class="banner-body" id="fcm-banner-text">Customer arrived at store geofence!</div>
+        </div>
+        <div class="banner-time">now</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
