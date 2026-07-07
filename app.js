@@ -1804,6 +1804,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    // Wire hamburger sidebar toggle button
+    const sidebar = document.getElementById("portal-sidebar");
+    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+    });
+
     // Wire developer drawer toggle buttons
     const drawer = document.getElementById("specs-drawer");
     document.getElementById("btn-toggle-inspector").addEventListener("click", () => {

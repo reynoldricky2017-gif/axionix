@@ -13,76 +13,101 @@
 <body>
     <div class="portal-container">
 
-        <!-- NARROW ICON SIDEBAR -->
+        <!-- EXPANDED SIDEBAR -->
         <aside class="portal-sidebar" id="portal-sidebar">
-            <div class="sidebar-logo-mark">
-                <img src="logo.png" alt="Axionix">
+            <div class="sidebar-brand-section">
+                <svg class="sidebar-droplet-logo" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C12 2 4 9 4 14C4 16.1217 4.84285 18.1566 6.34315 19.6569C7.84344 21.1571 9.87827 22 12 22C14.1217 22 16.1566 21.1571 17.6569 19.6569C19.1571 18.1566 20 16.1217 20 14C20 9 12 2 12 2Z" fill="#0e6cfc"/>
+                </svg>
+                <div class="sidebar-brand-meta">
+                    <h2 class="sidebar-brand-title">AXIONIX</h2>
+                    <span class="sidebar-brand-subtitle">Your Admin Partner</span>
+                </div>
             </div>
 
             <nav class="sidebar-icons" id="screen-nav">
-                <div class="nav-group-spacer"></div>
-
                 <a href="#" class="icon-nav-item active" data-screen="splash" title="Splash Screen">
                     <i data-lucide="zap"></i>
+                    <span class="nav-item-label">Splash Screen</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="onboarding" title="Onboarding">
                     <i data-lucide="user-plus"></i>
+                    <span class="nav-item-label">Onboarding Flow</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="login" title="Login">
                     <i data-lucide="log-in"></i>
+                    <span class="nav-item-label">Login Screen</span>
                 </a>
 
                 <div class="nav-divider"></div>
 
                 <a href="#" class="icon-nav-item" data-screen="dashboard" title="Dashboard">
                     <i data-lucide="layout-dashboard"></i>
+                    <span class="nav-item-label">Home Dashboard</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="geofence" title="Geofence Monitor">
                     <i data-lucide="map-pin"></i>
+                    <span class="nav-item-label">Geofence Monitor</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="live-view" title="Live Analytics">
                     <i data-lucide="bar-chart-3"></i>
+                    <span class="nav-item-label">Live Analytics</span>
                 </a>
 
                 <div class="nav-divider"></div>
 
                 <a href="#" class="icon-nav-item" data-screen="customer-list" title="Customer Directory">
                     <i data-lucide="users"></i>
+                    <span class="nav-item-label">Customer Directory</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="customer-detail" title="Customer Profile">
                     <i data-lucide="contact"></i>
+                    <span class="nav-item-label">Customer Profile</span>
                 </a>
 
                 <div class="nav-divider"></div>
 
                 <a href="#" class="icon-nav-item" data-screen="push-handler" title="Push Broker">
                     <i data-lucide="bell"></i>
+                    <span class="nav-item-label">Push Broker</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="wifi-scanner" title="WiFi Scanner">
                     <i data-lucide="wifi"></i>
+                    <span class="nav-item-label">WiFi Scanner</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="manual-push" title="Manual Push">
                     <i data-lucide="send"></i>
+                    <span class="nav-item-label">Manual Push</span>
                 </a>
 
                 <div class="nav-divider"></div>
 
                 <a href="#" class="icon-nav-item" data-screen="store-config" title="Store Config">
                     <i data-lucide="store"></i>
+                    <span class="nav-item-label">Store Config</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="offline-mode" title="Offline Sync">
                     <i data-lucide="database"></i>
+                    <span class="nav-item-label">Offline Sync</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="settings" title="Settings">
                     <i data-lucide="settings"></i>
+                    <span class="nav-item-label">Settings</span>
                 </a>
                 <a href="#" class="icon-nav-item" data-screen="help" title="Help & Support">
                     <i data-lucide="help-circle"></i>
+                    <span class="nav-item-label">Help & Support</span>
                 </a>
             </nav>
 
             <div class="sidebar-bottom">
-                <div class="admin-avatar" title="Ricky Admin">R</div>
+                <div class="sidebar-user-pill">
+                    <div class="admin-avatar" title="Ricky Admin">R</div>
+                    <div class="sidebar-user-meta">
+                        <strong class="sidebar-user-name">Ricky Admin</strong>
+                        <span class="sidebar-user-role">System Manager</span>
+                    </div>
+                </div>
             </div>
         </aside>
 
@@ -92,20 +117,17 @@
             <!-- TOP BAR -->
             <header class="portal-header">
                 <div class="header-left">
+                    <button class="icon-btn header-toggle-sidebar-btn" id="btn-toggle-sidebar" title="Toggle Sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
                     <h1 class="page-title" id="breadcrumb-current">Splash Screen</h1>
                 </div>
                 <div class="header-center">
-                    <div class="header-date-pill">
+                    <div class="header-date-pill" id="status-clock">
                         <i data-lucide="calendar"></i>
                         <span id="header-date-display">Jul 3, 2026</span>
                     </div>
-                </div>
-                <div class="header-right">
-                    <button class="icon-btn" id="btn-device-trigger-fcm" title="Send FCM Test">
-                        <i data-lucide="bell"></i>
-                        <span class="icon-btn-dot"></span>
-                    </button>
-
+                    
                     <div class="network-status-pill" id="network-status-pill">
                         <i data-lucide="wifi" id="indicator-network-wifi"></i>
                         <span id="network-status-label">Online</span>
@@ -114,6 +136,12 @@
                             <span class="slider"></span>
                         </label>
                     </div>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="btn-device-trigger-fcm" title="Send FCM Test">
+                        <i data-lucide="bell"></i>
+                        <span class="icon-btn-dot"></span>
+                    </button>
 
                     <button class="icon-btn" id="btn-toggle-inspector" title="Developer Specs">
                         <i data-lucide="braces"></i>
@@ -121,7 +149,10 @@
 
                     <div class="header-user-pill">
                         <div class="user-avatar-sm">R</div>
-                        <span>Axionix Inc.</span>
+                        <div class="header-user-meta">
+                            <strong>Ricky Admin</strong>
+                            <span>Manager</span>
+                        </div>
                         <i data-lucide="chevron-down" class="chevron-sm"></i>
                     </div>
                 </div>
@@ -147,21 +178,21 @@
                 <div class="drawer-section">
                     <h4 class="drawer-section-label">Design Tokens</h4>
                     <div class="color-palette">
-                        <div class="color-swatch-wrapper" style="--swatch-color:#6366f1;">
+                        <div class="color-swatch-wrapper" style="--swatch-color:#0e6cfc;">
                             <div class="color-swatch"></div>
-                            <div class="color-info"><span class="color-name">Primary</span><span class="color-hex">#6366f1</span></div>
+                            <div class="color-info"><span class="color-name">Primary</span><span class="color-hex">#0e6cfc</span></div>
                         </div>
-                        <div class="color-swatch-wrapper" style="--swatch-color:#f8f9fb;">
+                        <div class="color-swatch-wrapper" style="--swatch-color:#f4f6fa;">
                             <div class="color-swatch" style="border:1px solid #e2e8f0;"></div>
-                            <div class="color-info"><span class="color-name">Background</span><span class="color-hex">#f8f9fb</span></div>
+                            <div class="color-info"><span class="color-name">Background</span><span class="color-hex">#f4f6fa</span></div>
                         </div>
                         <div class="color-swatch-wrapper" style="--swatch-color:#ffffff;">
                             <div class="color-swatch" style="border:1px solid #e2e8f0;"></div>
                             <div class="color-info"><span class="color-name">Surface</span><span class="color-hex">#ffffff</span></div>
                         </div>
-                        <div class="color-swatch-wrapper" style="--swatch-color:#0f172a;">
+                        <div class="color-swatch-wrapper" style="--swatch-color:#2d3748;">
                             <div class="color-swatch"></div>
-                            <div class="color-info"><span class="color-name">Text</span><span class="color-hex">#0f172a</span></div>
+                            <div class="color-info"><span class="color-name">Text</span><span class="color-hex">#2d3748</span></div>
                         </div>
                         <div class="color-swatch-wrapper" style="--swatch-color:#10b981;">
                             <div class="color-swatch"></div>
@@ -219,7 +250,11 @@
 
     <!-- FCM NOTIFICATION BANNER -->
     <div class="desktop-fcm-banner" id="fcm-banner">
-        <div class="banner-icon-bg"><img src="logo.png" alt=""></div>
+        <div class="banner-icon-bg">
+            <svg class="sidebar-droplet-logo" viewBox="0 0 24 24" fill="none" style="width:20px; height:20px;">
+                <path d="M12 2C12 2 4 9 4 14C4 16.1217 4.84285 18.1566 6.34315 19.6569C7.84344 21.1571 9.87827 22 12 22C14.1217 22 16.1566 21.1571 17.6569 19.6569C19.1571 18.1566 20 16.1217 20 14C20 9 12 2 12 2Z" fill="#0e6cfc"/>
+            </svg>
+        </div>
         <div class="banner-content">
             <div class="banner-title">Axionix Notification</div>
             <div class="banner-body" id="fcm-banner-text">Customer arrived at store geofence!</div>
