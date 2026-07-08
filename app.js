@@ -214,10 +214,12 @@ final onboardingProvider = StateNotifierProvider<OnboardingNotifier, OnboardingD
                     <div class="form-group">
                         <label>ADMINISTRATOR FULL NAME</label>
                         <input type="text" class="form-input" id="onboard-input-name" placeholder="Reynold Ricky" value="Ricky">
+                        <span class="validation-message" id="onboard-input-name-error"></span>
                     </div>
                     <div class="form-group">
                         <label>CONTACT EMAIL ADDRESS</label>
                         <input type="email" class="form-input" id="onboard-input-email" placeholder="ricky@example.com" value="ricky@AXIONIX.com">
+                        <span class="validation-message" id="onboard-input-email-error"></span>
                     </div>
                     <div style="display:flex; justify-content:flex-end; margin-top:20px;">
                         <button class="btn-wizard-nav" onclick="nextOnboardingStep(2)">
@@ -231,15 +233,18 @@ final onboardingProvider = StateNotifierProvider<OnboardingNotifier, OnboardingD
                     <div class="form-group">
                         <label>STORE BRAND NAME</label>
                         <input type="text" class="form-input" id="onboard-input-store" placeholder="Tech Emporium" value="Tech Store">
+                        <span class="validation-message" id="onboard-input-store-error"></span>
                     </div>
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label>GPS LATITUDE</label>
                             <input type="text" class="form-input" id="onboard-input-lat" placeholder="37.7749" value="37.7749">
+                            <span class="validation-message" id="onboard-input-lat-error"></span>
                         </div>
                         <div class="form-group">
                             <label>GPS LONGITUDE</label>
                             <input type="text" class="form-input" id="onboard-input-lng" placeholder="-122.4194" value="-122.4194">
+                            <span class="validation-message" id="onboard-input-lng-error"></span>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-top:20px; gap:10px;">
@@ -357,10 +362,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
                         <div class="form-group">
                             <label>Email Address</label>
                             <input type="email" class="form-input" placeholder="ricky@AXIONIX.com" id="login-email-val" value="ricky@AXIONIX.com">
+                            <span class="validation-message" id="login-email-error"></span>
                         </div>
                         <div class="form-group">
                             <label>Password</label>
                             <input type="password" class="form-input" placeholder="••••••••" id="login-pass-val" value="password123">
+                            <span class="validation-message" id="login-pass-error"></span>
                         </div>
                         <button class="btn-wizard-nav" style="width:100%; justify-content:center;" onclick="simulateAuth('email')">
                             Sign In to Portal
@@ -371,13 +378,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
                     <div id="form-login-phone" style="display:none; flex-direction:column; gap:12px;">
                         <div class="form-group">
                             <label>Registered Phone Number</label>
-                            <input type="tel" class="form-input" placeholder="+62 812-3456-789" id="login-phone-val">
+                            <input type="tel" class="form-input" placeholder="e.g. 9876543210 (10 digits)" id="login-phone-val">
+                            <span class="validation-message" id="login-phone-error"></span>
                         </div>
                         <div class="form-grid-2">
                             <div class="form-group">
-                                <input type="text" class="form-input" placeholder="Verification OTP" id="login-otp-val">
+                                <input type="text" class="form-input" placeholder="6-digit OTP" id="login-otp-val">
+                                <span class="validation-message" id="login-otp-error"></span>
                             </div>
-                            <button class="btn-wizard-nav secondary" style="height:40px; justify-content:center;" onclick="alert('OTP sent to phone!')">Send OTP</button>
+                            <button class="btn-wizard-nav secondary" style="height:40px; justify-content:center;" onclick="sendOtpClick()">Send OTP</button>
                         </div>
                         <button class="btn-wizard-nav" style="width:100%; justify-content:center;" onclick="simulateAuth('phone')">
                             Verify & Sign In
@@ -1330,10 +1339,12 @@ class StoreConfigNotifier extends StateNotifier<StoreConfig> {
                     <div class="form-group">
                         <label>STORE BRAND NAME</label>
                         <input type="text" class="form-input" id="store-conf-name" value="Tech Emporium Outlet">
+                        <span class="validation-message" id="store-conf-name-error"></span>
                     </div>
                     <div class="form-group">
                         <label>SSID TO BIND TO SCANNER</label>
                         <input type="text" class="form-input" id="store-conf-ssid" value="FreeSaleWiFi">
+                        <span class="validation-message" id="store-conf-ssid-error"></span>
                     </div>
                 </div>
 
@@ -1769,6 +1780,347 @@ let onboardingStep = 1;
 let offlinePendingCount = 3;
 let isOffline = false;
 
+// Bilingual translations dictionary
+let activeLang = 'en';
+
+const translations = {
+    en: {
+        name_empty: "Please input administrator name.",
+        name_invalid: "Name must be at least 2 characters and contain no numbers.",
+        email_invalid: "Please enter a valid email address.",
+        phone_empty: "Please input registered phone number.",
+        phone_invalid: "Phone number must be exactly 10 digits for India.",
+        otp_empty: "Please enter the verification OTP.",
+        otp_invalid: "OTP must be exactly 6 digits.",
+        password_empty: "Please enter your password.",
+        password_invalid: "Password must be at least 6 characters.",
+        store_empty: "Please input store name.",
+        ssid_empty: "Please input WiFi SSID.",
+        lat_empty: "Please input GPS Latitude.",
+        lat_invalid: "Latitude must be a valid number.",
+        lng_empty: "Please input GPS Longitude.",
+        lng_invalid: "Longitude must be a valid number.",
+        ticket_empty: "Please enter ticket details.",
+        note_empty: "Note content cannot be empty.",
+        loading_stats: "Querying Firebase Auth brokers...",
+        retry: "Retry Connection",
+        network_error: "Network Connection Failed",
+        network_error_desc: "We are unable to establish a secure database channel. Please verify your network status and connection parameters.",
+        dashboard_loading: "Retrieving dashboard metrics & transaction telemetry...",
+        offline_retry_msg: "Please check your network connection and try again."
+    },
+    hi: {
+        name_empty: "कृपया प्रशासक का नाम दर्ज करें।",
+        name_invalid: "नाम कम से कम 2 अक्षरों का होना चाहिए और इसमें कोई संख्या नहीं होनी चाहिए।",
+        email_invalid: "कृपया एक वैध ईमेल पता दर्ज करें।",
+        phone_empty: "कृपया पंजीकृत फोन नंबर दर्ज करें।",
+        phone_invalid: "फ़ोन नंबर भारत के लिए ठीक 10 अंकों का होना चाहिए।",
+        otp_empty: "कृपया सत्यापन ओटीपी दर्ज करें।",
+        otp_invalid: "ओटीपी ठीक 6 अंकों का होना चाहिए।",
+        password_empty: "कृपया अपना पासवर्ड दर्ज करें।",
+        password_invalid: "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।",
+        store_empty: "कृपया स्टोर का नाम दर्ज करें।",
+        ssid_empty: "कृपया वाईफाई एसएसआईडी दर्ज करें।",
+        lat_empty: "कृपया जीपीएस अक्षांश दर्ज करें।",
+        lat_invalid: "अक्षांश एक वैध संख्या होनी चाहिए।",
+        lng_empty: "कृपया जीपीएस देशांतर दर्ज करें।",
+        lng_invalid: "देशांतर एक वैध संख्या होनी चाहिए।",
+        ticket_empty: "कृपया टिकट विवरण दर्ज करें।",
+        note_empty: "नोट की सामग्री खाली नहीं हो सकती।",
+        loading_stats: "फ़ायरबेस प्रमाणीकरण दलालों से पूछताछ की जा रही है...",
+        retry: "कनेक्शन पुन: प्रयास करें",
+        network_error: "नेटवर्क कनेक्शन विफल",
+        network_error_desc: "हम एक सुरक्षित डेटाबेस चैनल स्थापित करने में असमर्थ हैं। कृपया अपनी नेटवर्क स्थिति और कनेक्शन मापदंडों को सत्यापित करें।",
+        dashboard_loading: "डैशबोर्ड मेट्रिक्स और लेनदेन टेलीमेट्री प्राप्त की जा रही है...",
+        offline_retry_msg: "कृपया अपना नेटवर्क कनेक्शन जांचें और पुनः प्रयास करें।"
+    }
+};
+
+function getTranslation(key) {
+    return translations[activeLang][key] || key;
+}
+
+// Validation logic & helpers
+function validateName(val) {
+    if (!val || val.trim().length < 2) return 'name_invalid';
+    if (/\d/.test(val)) return 'name_invalid';
+    return null;
+}
+
+function validateEmail(val, required = false) {
+    if (!val || val.trim() === '') {
+        return required ? 'email_invalid' : null;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(val)) return 'email_invalid';
+    return null;
+}
+
+function validatePhone(val) {
+    if (!val) return 'phone_empty';
+    const cleanVal = val.replace(/[\s\-()]/g, '');
+    if (!/^\d{10}$/.test(cleanVal)) return 'phone_invalid';
+    return null;
+}
+
+function validateOtp(val) {
+    if (!val) return 'otp_empty';
+    if (!/^\d{6}$/.test(val)) return 'otp_invalid';
+    return null;
+}
+
+function validatePassword(val) {
+    if (!val) return 'password_empty';
+    if (val.length < 6) return 'password_invalid';
+    return null;
+}
+
+function setFieldError(inputEl, errorKey) {
+    if (!inputEl) return;
+    const errorEl = document.getElementById(inputEl.id + '-error');
+    if (errorKey) {
+        inputEl.classList.add('invalid-input');
+        inputEl.classList.remove('valid-input');
+        if (errorEl) {
+            errorEl.textContent = getTranslation(errorKey);
+            errorEl.style.display = 'block';
+        }
+    } else {
+        inputEl.classList.remove('invalid-input');
+        inputEl.classList.add('valid-input');
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.style.display = 'none';
+        }
+    }
+}
+
+function handleNameInput(el) {
+    if (!el) return false;
+    const val = el.value.trim();
+    if (!val) {
+        setFieldError(el, 'name_empty');
+        return false;
+    }
+    const err = validateName(val);
+    setFieldError(el, err);
+    return !err;
+}
+
+function handleEmailInput(el, required = false) {
+    if (!el) return false;
+    const val = el.value.trim();
+    if (!val && !required) {
+        setFieldError(el, null);
+        return true;
+    }
+    const err = validateEmail(val, required);
+    setFieldError(el, err);
+    return !err;
+}
+
+function handlePhoneInput(el) {
+    if (!el) return false;
+    const val = el.value.trim();
+    const err = validatePhone(val);
+    setFieldError(el, err);
+    return !err;
+}
+
+function handleOtpInput(el) {
+    if (!el) return false;
+    const val = el.value.trim();
+    const err = validateOtp(val);
+    setFieldError(el, err);
+    return !err;
+}
+
+function handlePasswordInput(el) {
+    if (!el) return false;
+    const val = el.value;
+    const err = validatePassword(val);
+    setFieldError(el, err);
+    return !err;
+}
+
+function handleRequiredInput(el, emptyErrorKey) {
+    if (!el) return false;
+    const val = el.value.trim();
+    if (!val) {
+        setFieldError(el, emptyErrorKey);
+        return false;
+    }
+    setFieldError(el, null);
+    return true;
+}
+
+function handleNumberInput(el, emptyErrorKey, invalidErrorKey) {
+    if (!el) return false;
+    const val = el.value.trim();
+    if (!val) {
+        setFieldError(el, emptyErrorKey);
+        return false;
+    }
+    if (isNaN(val)) {
+        setFieldError(el, invalidErrorKey);
+        return false;
+    }
+    setFieldError(el, null);
+    return true;
+}
+
+function updateSubmitButtonState(screenKey) {
+    if (screenKey === 'login') {
+        const emailEl = document.getElementById("login-email-val");
+        const passEl = document.getElementById("login-pass-val");
+        const emailSubmitBtn = document.querySelector("#form-login-email .btn-wizard-nav");
+        
+        if (emailEl && passEl && emailSubmitBtn) {
+            const isEmailValid = validateEmail(emailEl.value.trim(), true) === null;
+            const isPassValid = validatePassword(passEl.value) === null;
+            emailSubmitBtn.disabled = !(isEmailValid && isPassValid);
+        }
+        
+        const phoneEl = document.getElementById("login-phone-val");
+        const otpEl = document.getElementById("login-otp-val");
+        const phoneSubmitBtn = document.querySelector("#form-login-phone .btn-wizard-nav");
+        
+        if (phoneEl && otpEl && phoneSubmitBtn) {
+            const isPhoneValid = validatePhone(phoneEl.value.trim()) === null;
+            const isOtpValid = validateOtp(otpEl.value.trim()) === null;
+            phoneSubmitBtn.disabled = !(isPhoneValid && isOtpValid);
+        }
+    } else if (screenKey === 'store-config') {
+        const nameEl = document.getElementById("store-conf-name");
+        const ssidEl = document.getElementById("store-conf-ssid");
+        const saveBtn = document.querySelector(".desktop-card .btn-wizard-nav");
+        
+        if (nameEl && ssidEl && saveBtn) {
+            const isNameValid = nameEl.value.trim().length >= 2;
+            const isSsidValid = ssidEl.value.trim().length > 0;
+            saveBtn.disabled = !(isNameValid && isSsidValid);
+        }
+    }
+}
+
+function bindRealTimeValidation(screenKey) {
+    if (screenKey === 'onboarding') {
+        const nameEl = document.getElementById("onboard-input-name");
+        const emailEl = document.getElementById("onboard-input-email");
+        const storeEl = document.getElementById("onboard-input-store");
+        const latEl = document.getElementById("onboard-input-lat");
+        const lngEl = document.getElementById("onboard-input-lng");
+        
+        if (nameEl) {
+            nameEl.addEventListener('input', () => handleNameInput(nameEl));
+            nameEl.addEventListener('blur', () => handleNameInput(nameEl));
+        }
+        if (emailEl) {
+            emailEl.addEventListener('input', () => handleEmailInput(emailEl, false));
+            emailEl.addEventListener('blur', () => handleEmailInput(emailEl, false));
+        }
+        if (storeEl) {
+            storeEl.addEventListener('input', () => handleRequiredInput(storeEl, 'store_empty'));
+            storeEl.addEventListener('blur', () => handleRequiredInput(storeEl, 'store_empty'));
+        }
+        if (latEl) {
+            latEl.addEventListener('input', () => handleNumberInput(latEl, 'lat_empty', 'lat_invalid'));
+            latEl.addEventListener('blur', () => handleNumberInput(latEl, 'lat_empty', 'lat_invalid'));
+        }
+        if (lngEl) {
+            lngEl.addEventListener('input', () => handleNumberInput(lngEl, 'lng_empty', 'lng_invalid'));
+            lngEl.addEventListener('blur', () => handleNumberInput(lngEl, 'lng_empty', 'lng_invalid'));
+        }
+    } else if (screenKey === 'login') {
+        const emailEl = document.getElementById("login-email-val");
+        const passEl = document.getElementById("login-pass-val");
+        const phoneEl = document.getElementById("login-phone-val");
+        const otpEl = document.getElementById("login-otp-val");
+        
+        if (emailEl) {
+            emailEl.addEventListener('input', () => {
+                handleEmailInput(emailEl, true);
+                updateSubmitButtonState('login');
+            });
+            emailEl.addEventListener('blur', () => {
+                handleEmailInput(emailEl, true);
+                updateSubmitButtonState('login');
+            });
+        }
+        if (passEl) {
+            passEl.addEventListener('input', () => {
+                handlePasswordInput(passEl);
+                updateSubmitButtonState('login');
+            });
+            passEl.addEventListener('blur', () => {
+                handlePasswordInput(passEl);
+                updateSubmitButtonState('login');
+            });
+        }
+        if (phoneEl) {
+            phoneEl.addEventListener('input', () => {
+                handlePhoneInput(phoneEl);
+                updateSubmitButtonState('login');
+            });
+            phoneEl.addEventListener('blur', () => {
+                handlePhoneInput(phoneEl);
+                updateSubmitButtonState('login');
+            });
+        }
+        if (otpEl) {
+            otpEl.addEventListener('input', () => {
+                handleOtpInput(otpEl);
+                updateSubmitButtonState('login');
+            });
+            otpEl.addEventListener('blur', () => {
+                handleOtpInput(otpEl);
+                updateSubmitButtonState('login');
+            });
+        }
+        // Initialize disabled status
+        updateSubmitButtonState('login');
+    } else if (screenKey === 'store-config') {
+        const nameEl = document.getElementById("store-conf-name");
+        const ssidEl = document.getElementById("store-conf-ssid");
+        
+        if (nameEl) {
+            nameEl.addEventListener('input', () => {
+                handleRequiredInput(nameEl, 'store_empty');
+                updateSubmitButtonState('store-config');
+            });
+            nameEl.addEventListener('blur', () => {
+                handleRequiredInput(nameEl, 'store_empty');
+                updateSubmitButtonState('store-config');
+            });
+        }
+        if (ssidEl) {
+            ssidEl.addEventListener('input', () => {
+                handleRequiredInput(ssidEl, 'ssid_empty');
+                updateSubmitButtonState('store-config');
+            });
+            ssidEl.addEventListener('blur', () => {
+                handleRequiredInput(ssidEl, 'ssid_empty');
+                updateSubmitButtonState('store-config');
+            });
+        }
+        // Initialize disabled status
+        updateSubmitButtonState('store-config');
+    }
+}
+
+function sendOtpClick() {
+    const phoneEl = document.getElementById("login-phone-val");
+    if (handlePhoneInput(phoneEl)) {
+        alert(activeLang === 'hi' ? "ओटीपी फोन पर भेजा गया!" : "OTP sent to phone!");
+        const otpEl = document.getElementById("login-otp-val");
+        if (otpEl) {
+            otpEl.value = "123456";
+            const event = new Event('input', { bubbles: true });
+            otpEl.dispatchEvent(event);
+        }
+    }
+}
+
 // Mock Customer Database for List & Details
 const customerDatabase = [
     { id: 'cust_bruce', name: 'Bruce Wayne', platform: 'iOS', ltv: 2400.0, visit: 'Today', email: 'bruce@waynecorp.com', initials: 'BW', notes: ['Enjoys premium electronics items. Always offer VIP discounts.'] },
@@ -1856,6 +2208,34 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(updateDeviceClock, 1000);
     updateDeviceClock();
 
+    // Wire language selector dropdown
+    const langSelect = document.getElementById("language-select");
+    if (langSelect) {
+        langSelect.addEventListener("change", (e) => {
+            activeLang = e.target.value;
+            
+            // Save current form values
+            const formValues = {};
+            document.querySelectorAll('.form-input').forEach(input => {
+                formValues[input.id] = input.value;
+            });
+            
+            // Refresh screen to translate static text / layout
+            navigateToScreen(activeScreen);
+            
+            // Restore saved form values
+            for (const id in formValues) {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.value = formValues[id];
+                    // If it was modified or evaluated, trigger validation update
+                    const event = new Event('input', { bubbles: true });
+                    input.dispatchEvent(event);
+                }
+            }
+        });
+    }
+
     // Default Load Screen
     navigateToScreen('splash');
 });
@@ -1870,7 +2250,50 @@ function navigateToScreen(screenKey) {
     
     // Swap Workspace Content Area
     const workspace = document.getElementById("workspace-content-port");
+    
+    if (screenKey === 'dashboard') {
+        if (isOffline) {
+            // Render beautiful network error screen
+            workspace.innerHTML = `
+            <div class="network-error-container">
+                <div class="network-error-card">
+                    <div class="network-error-icon-bg">
+                        <i data-lucide="wifi-off"></i>
+                    </div>
+                    <h2 class="network-error-title">${getTranslation('network_error')}</h2>
+                    <p class="network-error-desc">${getTranslation('network_error_desc')}</p>
+                    <button class="btn-retry" onclick="retryDashboardConnection()">
+                        <i data-lucide="refresh-cw"></i> ${getTranslation('retry')}
+                    </button>
+                </div>
+            </div>
+            `;
+            lucide.createIcons();
+            updateSpecsConsole(screenKey);
+            return;
+        } else {
+            // Render animated skeletons
+            workspace.innerHTML = getDashboardSkeletonHtml();
+            lucide.createIcons();
+            updateSpecsConsole(screenKey);
+            
+            // Set 1.5 second delay simulation
+            setTimeout(() => {
+                // Ensure we are still on the dashboard and still online
+                if (activeScreen === 'dashboard' && !isOffline) {
+                    workspace.innerHTML = screensData.dashboard.html;
+                    lucide.createIcons();
+                    initScreenSpecificLogics('dashboard');
+                }
+            }, 1500);
+            return;
+        }
+    }
+    
     workspace.innerHTML = screensData[screenKey].html;
+    
+    // Bind Real-time Form validations
+    bindRealTimeValidation(screenKey);
     
     // Re-trigger icon updates inside injected html
     lucide.createIcons();
@@ -1880,6 +2303,122 @@ function navigateToScreen(screenKey) {
 
     // Run Screen Custom Initialization routines
     initScreenSpecificLogics(screenKey);
+}
+
+function getDashboardSkeletonHtml() {
+    return `
+    <div>
+        <div class="workspace-page-header">
+            <h2 class="workspace-page-title">${getTranslation('dashboard_loading')}</h2>
+            <div class="workspace-page-actions">
+                <div class="skeleton" style="width: 80px; height: 32px;"></div>
+                <div class="skeleton" style="width: 180px; height: 32px;"></div>
+                <div class="skeleton" style="width: 100px; height: 32px;"></div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+            <!-- Skeleton Card 1 -->
+            <div class="stat-card">
+                <div class="card-header" style="padding-bottom:0;">
+                    <div class="skeleton skeleton-title"></div>
+                </div>
+                <div class="card-body" style="padding-top:8px;">
+                    <div class="skeleton skeleton-label" style="width:50px;"></div>
+                    <div class="skeleton skeleton-value" style="width:120px;"></div>
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+            </div>
+            
+            <!-- Skeleton Card 2 -->
+            <div class="stat-card">
+                <div class="card-header" style="padding-bottom:0;">
+                    <div class="skeleton skeleton-title"></div>
+                </div>
+                <div class="card-body" style="padding-top:8px;">
+                    <div class="skeleton skeleton-label" style="width:50px;"></div>
+                    <div class="skeleton skeleton-value" style="width:120px;"></div>
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+            </div>
+
+            <!-- Skeleton Card 3 -->
+            <div class="stat-card">
+                <div class="card-header" style="padding-bottom:0;">
+                    <div class="skeleton skeleton-title"></div>
+                </div>
+                <div class="card-body" style="padding-top:8px;">
+                    <div class="skeleton skeleton-label" style="width:50px;"></div>
+                    <div class="skeleton skeleton-value" style="width:120px;"></div>
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+            </div>
+
+            <!-- Skeleton Card 4 -->
+            <div class="stat-card">
+                <div class="card-header" style="padding-bottom:0;">
+                    <div class="skeleton skeleton-title"></div>
+                </div>
+                <div class="card-body" style="padding-top:8px;">
+                    <div class="skeleton skeleton-label" style="width:50px;"></div>
+                    <div class="skeleton skeleton-value" style="width:120px;"></div>
+                    <div class="skeleton skeleton-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Feed Skeleton Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="skeleton" style="width: 160px; height: 20px;"></div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+                <div class="activity-item">
+                    <div class="skeleton skeleton-avatar"></div>
+                    <div class="activity-info" style="margin-left: 10px; flex:1;">
+                        <div class="skeleton skeleton-line" style="width: 220px; height: 12px; margin-bottom: 6px;"></div>
+                        <div class="skeleton skeleton-subline" style="width: 90px; height: 8px;"></div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="skeleton skeleton-avatar"></div>
+                    <div class="activity-info" style="margin-left: 10px; flex:1;">
+                        <div class="skeleton skeleton-line" style="width: 280px; height: 12px; margin-bottom: 6px;"></div>
+                        <div class="skeleton skeleton-subline" style="width: 90px; height: 8px;"></div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="skeleton skeleton-avatar"></div>
+                    <div class="activity-info" style="margin-left: 10px; flex:1;">
+                        <div class="skeleton skeleton-line" style="width: 190px; height: 12px; margin-bottom: 6px;"></div>
+                        <div class="skeleton skeleton-subline" style="width: 90px; height: 8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+}
+
+function retryDashboardConnection() {
+    const btn = document.querySelector('.btn-retry');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner spinning" style="width:12px; height:12px; border:2px solid white; border-top-color:transparent; display:inline-block; border-radius:50%; margin-right:6px;"></span> Reconnecting...`;
+    }
+    
+    setTimeout(() => {
+        if (isOffline) {
+            alert(getTranslation('offline_retry_msg'));
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="refresh-cw"></i> ${getTranslation('retry')}`;
+                lucide.createIcons();
+            }
+        } else {
+            navigateToScreen('dashboard');
+        }
+    }, 1000);
 }
 
 function highlightSidebarItem(screenKey) {
@@ -1896,7 +2435,10 @@ function switchSpecsTab(tabId) {
     activeTab = tabId;
     const contents = document.querySelectorAll(".drawer-section .tab-content");
     contents.forEach(content => content.classList.remove("active"));
-    document.getElementById(tabId).classList.add("active");
+    const tabEl = document.getElementById("tab-" + tabId);
+    if (tabEl) {
+        tabEl.classList.add("active");
+    }
 }
 
 function updateSpecsConsole(screenKey) {
@@ -2044,16 +2586,26 @@ function initScreenSpecificLogics(screenKey) {
 // -- SCREEN 2: ONBOARDING LOGIC --
 function nextOnboardingStep(step) {
     if (step === 2 && onboardingStep === 1) {
-        const nameVal = document.getElementById("onboard-input-name").value;
-        if (!nameVal.trim()) {
-            alert("Please input administrator name.");
+        const nameEl = document.getElementById("onboard-input-name");
+        const emailEl = document.getElementById("onboard-input-email");
+        
+        const isNameValid = handleNameInput(nameEl);
+        const isEmailValid = handleEmailInput(emailEl, false);
+        
+        if (!isNameValid || !isEmailValid) {
             return;
         }
     }
     if (step === 3 && onboardingStep === 2) {
-        const storeVal = document.getElementById("onboard-input-store").value;
-        if (!storeVal.trim()) {
-            alert("Please input store name.");
+        const storeEl = document.getElementById("onboard-input-store");
+        const latEl = document.getElementById("onboard-input-lat");
+        const lngEl = document.getElementById("onboard-input-lng");
+        
+        const isStoreValid = handleRequiredInput(storeEl, 'store_empty');
+        const isLatValid = handleNumberInput(latEl, 'lat_empty', 'lat_invalid');
+        const isLngValid = handleNumberInput(lngEl, 'lng_empty', 'lng_invalid');
+        
+        if (!isStoreValid || !isLatValid || !isLngValid) {
             return;
         }
     }
@@ -2111,17 +2663,23 @@ function switchLoginTab(mode) {
 
 function simulateAuth(method) {
     if (method === 'email') {
-        const email = document.getElementById("login-email-val").value;
-        const pass = document.getElementById("login-pass-val").value;
-        if (!email || !pass) {
-            alert("Please complete the required credential fields.");
+        const emailEl = document.getElementById("login-email-val");
+        const passEl = document.getElementById("login-pass-val");
+        
+        const isEmailValid = handleEmailInput(emailEl, true);
+        const isPassValid = handlePasswordInput(passEl);
+        
+        if (!isEmailValid || !isPassValid) {
             return;
         }
     } else if (method === 'phone') {
-        const phone = document.getElementById("login-phone-val").value;
-        const otp = document.getElementById("login-otp-val").value;
-        if (!phone || !otp) {
-            alert("Please complete phone registration and input the OTP verification code.");
+        const phoneEl = document.getElementById("login-phone-val");
+        const otpEl = document.getElementById("login-otp-val");
+        
+        const isPhoneValid = handlePhoneInput(phoneEl);
+        const isOtpValid = handleOtpInput(otpEl);
+        
+        if (!isPhoneValid || !isOtpValid) {
             return;
         }
     }
@@ -2131,7 +2689,7 @@ function simulateAuth(method) {
     workspace.innerHTML = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:calc(100vh - 60px);">
             <div class="spinner" style="margin-bottom:16px;"></div>
-            <span style="font-size:12px; color:var(--color-text-secondary);">Querying Firebase Auth brokers...</span>
+            <span style="font-size:12px; color:var(--color-text-secondary);">${getTranslation('loading_stats')}</span>
         </div>
     `;
     
@@ -2354,14 +2912,17 @@ function triggerManualPush() {
 
 // -- SCREEN 11: STORE CONFIG SAVE --
 function saveStoreConfig() {
-    const name = document.getElementById("store-conf-name").value;
-    const ssid = document.getElementById("store-conf-ssid").value;
-    if (!name.trim() || !ssid.trim()) {
-        alert("Configuration fields must not be empty.");
+    const nameEl = document.getElementById("store-conf-name");
+    const ssidEl = document.getElementById("store-conf-ssid");
+    
+    const isNameValid = handleRequiredInput(nameEl, 'store_empty');
+    const isSsidValid = handleRequiredInput(ssidEl, 'ssid_empty');
+    
+    if (!isNameValid || !isSsidValid) {
         return;
     }
     
-    alert("Store configurations saved and synced with cloud servers.");
+    alert(activeLang === 'hi' ? "स्टोर कॉन्फ़िगरेशन सहेजे गए और क्लाउड सर्वर के साथ सिंक किए गए।" : "Store configurations saved and synced with cloud servers.");
 }
 
 // -- SCREEN 12: WEBVIEW REFRESH --
